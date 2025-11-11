@@ -48,9 +48,8 @@ public class ClientSim {
 
     class SimpleClientHandler extends SimpleChannelInboundHandler<Object> {
         @Override
-        protected void channelRead0(ChannelHandlerContext ctx, Object msg) { // what does theis channelhandlectx do
-            // ignore for now or print raw
-            System.out.println("Received server data chunk");
+        protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
+             System.out.println("Received server data chunk");
         }
     }
 
