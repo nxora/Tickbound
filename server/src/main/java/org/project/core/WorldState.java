@@ -5,6 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class WorldState {
         private final Map<String, Position> players = new ConcurrentHashMap<>();
 
+
         public void addPlayer(String id) {
             players.put(id, new Position(0,0));
         }
