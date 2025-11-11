@@ -5,21 +5,28 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.*;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioSocketChannel;
+import io.netty.handler.codec.LineBasedFrameDecoder;
+import io.netty.handler.codec.string.StringDecoder;
+import io.netty.util.CharsetUtil;
+
 public class ClientSim {
         public static void main(String[] args) throws InterruptedException {
             String host = "127.0.0.1";
             int port = 9000;
-            NioEventLoopGroup group = new NioEventLoopGroup();//what does this do
+            NioEventLoopGroup group = new NioEventLoopGroup();
             try {
-                //pls explain from this line downards)(explain line by line)
-                Bootstrap b = new Bootstrap();
+                 Bootstrap b = new Bootstrap();
 
                 b.group(group)
                         .channel(NioSocketChannel.class)
                         .handler(new ChannelInitializer<Channel>() {
                             @Override
                             protected void initChannel(Channel ch) {
-                                ch.pipeline().addLast(new SimpleClientHandler());
+                                ch.pipeline()
+                                        .addLast(new LineBasedFrameDecoder(256))
+                                        .addLast(new StringDecoder(CharsetUtil.UTF_8))
+                                        .addLast(new SimpleClientHandler());
+
                             }
                         });
 

@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.UUID;
 
-public class GameServerHandler extends SimpleChannelInboundHandler<ByteBuf> {
+public class GameServerHandler extends SimpleChannelInboundHandler<String> {
 
         private static final Logger log = LoggerFactory.getLogger(GameServerHandler.class);
         private final GameLoop gameLoop;
@@ -27,27 +27,25 @@ public class GameServerHandler extends SimpleChannelInboundHandler<ByteBuf> {
             gameLoop.addPlayer(playerId, ctx.channel());
         }
 
-        @Override
-        protected void channelRead0(ChannelHandlerContext ctx, ByteBuf msg) {
-            // Very simple protocol: text lines like "MOVE dx dy"
-            String s = msg.toString(CharsetUtil.UTF_8).trim();
-            if (s.isEmpty()) return;
+    @Override
+    protected void channelRead0(ChannelHandlerContext ctx, String msg) {
+        msg = msg.trim();
+        if (msg.isEmpty()) return;
 
-            // parse naive
-            if (s.startsWith("MOVE")) {
-                String[] parts = s.split("\\s+");
-                try {
-                    double dx = Double.parseDouble(parts[1]);
-                    double dy = Double.parseDouble(parts[2]);
-                    PlayerInput input = new PlayerInput(playerId, dx, dy);
-                    gameLoop.offerInput(playerId, input);
-                } catch (Exception e) {
-                    log.warn("Invalid MOVE: {}", s);
-                }
+        if (msg.startsWith("MOVE")) {
+            String[] parts = msg.split("\\s+");
+            try {
+                double dx = Double.parseDouble(parts[1]);
+                double dy = Double.parseDouble(parts[2]);
+                PlayerInput input = new PlayerInput(playerId, dx, dy);
+                gameLoop.offerInput(playerId, input);
+            } catch (Exception e) {
+                log.warn("Invalid MOVE: {}", msg);
             }
         }
+    }
 
-        @Override
+    @Override
         public void channelInactive(ChannelHandlerContext ctx) {
             log.info("Client disconnected: {}", playerId);
             gameLoop.removePlayer(playerId);
