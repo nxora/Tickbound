@@ -1,113 +1,155 @@
-<h1 align="center">🎮 Tickbound — Real-Time Multiplayer Game Server</h1>
+# ⚔️ TickBound — Game Server
+> A high-performance, server-authoritative multiplayer game backend built in Java (Maven-based).
 
-<p align="center">
-  <img src="https://img.shields.io/badge/java-17-blue">
-  <img src="https://img.shields.io/badge/netty-4.1-purple">
-  <img src="https://img.shields.io/badge/maven-build-brightgreen">
-  <img src="https://img.shields.io/badge/license-MIT-orange">
-  <img src="https://img.shields.io/badge/status-active-success">
-</p>
-
-<p align="center">
-  A minimal but production-inspired multiplayer game server featuring an authoritative server model,
-  deterministic game loop, Netty-based non-blocking I/O, and real-time state broadcasting.
-</p>
+[![Java](https://img.shields.io/badge/Java-17-blue?style=for-the-badge&logo=openjdk)](https://www.oracle.com/java/)
+[![Maven](https://img.shields.io/badge/Maven-Automation-orange?style=for-the-badge&logo=apachemaven)](https://maven.apache.org/)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+[![WebSockets](https://img.shields.io/badge/Protocol-WebSockets-yellow?style=for-the-badge&logo=websocket)]()
+[![Contributions](https://img.shields.io/badge/Contributions-Welcome-lightgrey?style=for-the-badge)]()
 
 ---
 
-## 🚀 Features
+## 🚀 Overview
 
-✅ **Authoritative Server**
-- Prevents cheating by simulating the world server-side.
+**Tickbound** is a lightweight **real-time multiplayer game server** implemented in **Java** with **Maven**.  
+It’s designed for **fast synchronization**, **secure player communication**, and **server-authoritative physics** — meaning the server decides *what’s real* and the clients simply visualize it.
 
-✅ **Fixed Timestep Game Loop**
-- 20 ticks/sec simulation using `ScheduledExecutorService`.
-
-✅ **Concurrent Input Queues**
-- Per-player input buffering (`ConcurrentLinkedQueue`).
-
-✅ **Netty Pipeline**
-- Line-based framing
-- UTF-8 decoding
-- Channel handlers
-
-✅ **Real-Time Snapshot Broadcasting**
-- Server sends world state regularly to all clients.
-
-✅ **Dynamic Player UUID Assignment**
-- Uniquely identifies connections.
-
-✅ **Thread-Safe World State**
-- Backed by `ConcurrentHashMap`.
+This is ideal for:
+- Realtime multiplayer games (2D/3D worlds)
+- Game networking experiments
+- Educational demos for client-server architecture
+- Networked physics simulations
 
 ---
 
-## ✨ Next-Level Enhancements (Included)
+## 🧠 Core Features
 
-| Feature | Why It Matters |
-|--------|----------------|
-| `/say` and `/name` chat commands | Social layer |
-| Heartbeats / timeouts | Idle detection |
-| Rate limiting | Anti-flood protection |
-| UUID forging prevention | Security |
-| World boundaries | Cheat prevention |
-| Authoritative physics | Anti-teleport |
+### 🏷️ 1. Chat Commands & Tags
+Players can send messages with slash commands like:
 
----
+**/say Hello everyone!**  
+**/name KnightRider**
 
-## 🧠 Architecture
-Client → Netty Channel → Input Queue → GameLoop → WorldState → Broadcast Snapshot → Clients
+- `/say`: broadcasts a message to all connected players.
+- `/name`: updates the player’s nickname.
+- Tagged messages are broadcast with rich metadata (player name, timestamp, etc.).
 
-- **Non-blocking I/O** via Netty’s event loop
-- **Deterministic game updates** every tick
-- **Concurrent maps** for safe multithreading
-- **Backpressure** via queues
+### ❤️ 2. Heartbeats & Timeouts
+- The server sends **heartbeat packets** every few seconds to ensure active connections.
+- If a client fails to respond within a set timeout, it’s automatically disconnected.
+- This prevents **ghost players** and maintains server stability.
 
----
+### ⚙️ 3. Rate Limiting
+- Prevents abuse such as **chat spam**, **movement flooding**, or **fake packet injection**.
+- Implemented using a **token bucket algorithm** — each player has a limited number of actions per second.
+- If exceeded, the player is temporarily throttled or kicked.
 
-## 📦 Tech Stack
+### 🧩 4. UUID Forging Prevention
+- Each player is assigned a **server-generated UUID** (universally unique identifier).
+- The server verifies that every incoming message’s UUID matches the one originally assigned.
+- This prevents malicious clients from **impersonating** others.
 
-- Java 17
-- Netty (NIO Networking)
-- SLF4J (Logging)
-- Maven (Dependency management)
+### 🌍 5. World Boundaries
+- The world has fixed **boundaries (0–100 units)** in X and Y axes.
+- If a player tries to move outside, their position is **clamped** or reset.
+- Prevents cheating and off-map exploits.
 
----
-
-## 📡 Protocol
-
-### Commands
-
-MOVE dx dy
-/say hello everyone
-/name Dave
-PING
-
-
-### Snapshot
-
-SNAPSHOT
-<playerId> <x> <y>
-
+### 🪐 6. Server Authoritative Physics
+- The server, not the client, decides all movement and collisions.
+- Clients send *intentions* (“move left”, “jump”), but the server computes the new position.
+- Prevents desyncs and hacks — ensuring **deterministic**, cheat-resistant gameplay.
 
 ---
 
-## 🔐 Security Considerations
+## 🧰 Tech Stack
 
-- Clients cannot modify UUID
-- Server clamps world boundaries
-- Actions rate-limited
-- Idle players timed out
-- Updates simulated server-side
+| Layer | Technology                                | Purpose |
+|:--|:------------------------------------------|:--|
+| Core Language | **Java 20**                               | Modern, efficient backend logic |
+| Build Tool | **Maven**                                 | Dependency management and modular build system |
+| Networking | **Java WebSocket API (Tyrus / Jetty)**    | Realtime bi-directional communication |
+| Concurrency | **ExecutorService / ScheduledThreadPool** | Manages client updates and heartbeat threads |
+| Security | **UUID + Rate Limiting**                  | Prevents impersonation & abuse |
+| Physics | **Server-Authoritative Movement Engine**  | Accurate, cheat-resistant world updates |
 
 ---
 
-## 🏃‍♂️ Running the Server
+## 🕹️ How to Use
 
+### 🧩 1. Clone the Repository
+```bash
+git clone https://github.com/nxora/Tickbound.git
+cd Tickbound
+```
+
+### ⚙️ 2. Build the Project
 ```bash
 mvn clean package
-java -jar target/Tickbound-server.jar
+
 ```
-## 🧪 Running the Client Simulator
+🚀 3. Run the Server
 ```bash
- java -cp target/Tickbound-server.jar org.project.client.ClientSim
+java -jar server/target/nebula-server.jar
+
+```
+
+### 💬 4. Connect a Client
+You can use any WebSocket client like [websocat](https://github.com/vi/websocat) or a simple HTML/JS game frontend:
+```markdown
+const ws = new WebSocket("ws://localhost:8080");
+ws.onmessage = (msg) => console.log(msg.data);
+ws.send("/say Hello World");
+```
+### 🧠 Architecture Diagram
+
+
+         ┌──────────────────────┐
+         │       CLIENTS        │
+         │ /say /move /name     │
+         └────────┬─────────────┘
+                  │ WebSocket
+                  ▼
+          ┌──────────────────────┐
+          │   Nebula GameServer  │
+          │  ──────────────────  │
+          │  ✓ Heartbeat Check   │
+          │  ✓ UUID Validation   │
+          │  ✓ Rate Limiting     │
+          │  ✓ Physics Engine    │
+          └──────────────────────┘
+                  │
+                  ▼
+          ┌──────────────────────┐
+          │      World State     │
+          │  (Player positions)  │
+          └──────────────────────┘
+
+
+## 🧩 Why This Project Matters
+
+Modern multiplayer games rely on low-latency, authoritative, and secure backend systems.
+Tickbound simulates how professional studios design real-world servers — teaching core principles like:
+
+* Network synchronization
+* Game tick loops
+* Packet integrity validation
+* Real-time physics
+* Scalable message routing
+* Perfect for developers who want to:
+* Understand how online games really work
+* Build their own MMO or 2D arena prototype
+* Learn network concurrency, threads, and rate limiting
+
+## 📜 License
+
+MIT License — free for personal and commercial use.
+
+## 🌟 Contributions
+
+Pull requests are welcome!
+If you have feature ideas (matchmaking, item trading, AI bots), submit an issue or PR.
+
+# ✨ Author
+
+Tickbound — Game Server created with ☕ + ⚙️ by [Daveora](https://github.com/nxora)
+.
