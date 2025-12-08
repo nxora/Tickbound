@@ -78,7 +78,7 @@ Players can send messages with slash commands like:
 
 ### 🧩 1. Clone the Repository
 ```bash
-git clone https://github.com/nxora/Tickbound.git
+git clone https://github.com/dave-ai/Tickbound.git
 cd Tickbound
 ```
 
