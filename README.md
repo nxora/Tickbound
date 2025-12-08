@@ -151,5 +151,5 @@ If you have feature ideas (matchmaking, item trading, AI bots), submit an issue 
 
 # ✨ Author
 
-Tickbound — Game Server created with ☕ + ⚙️ by [Daveora](https://github.com/nxora)
+Tickbound — Game Server created with ☕ + ⚙️ by [Daveora](https://github.com/davex-ai)
 .
